@@ -66,7 +66,8 @@ def main():
         if len(sys.argv) < 3:
             print(json.dumps({"success": False, "message": "输入文字需要文字参数"}))
             return
-        text = sys.argv[2]
+        # 合并所有参数为一个字符串，支持空格
+        text = " ".join(sys.argv[2:])
         result = type_text(text)
         print(json.dumps(result))
 

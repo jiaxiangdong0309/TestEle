@@ -1,7 +1,7 @@
 <template>
   <div class="robotjs-page">
     <header class="robotjs-header">
-      <h1>🤖 PyAutoGUI 自动化测试</h1>
+      <h3>基于PyAutoGUI 自动化测试</h3>
       <p class="subtitle">通过 Python + PyAutoGUI 实现桌面自动化功能演示</p>
     </header>
     <main class="robotjs-content">
@@ -52,10 +52,10 @@
           <div class="big-input-container">
             <div class="coordinate-section">
               <div class="coordinate-circle" @click="markTargetPosition">
-                <span>点击获取坐标</span>
+                <span>点击</span>
               </div>
-              <div class="coordinate-info" v-if="hasTargetPosition">
-                参考坐标: ({{ targetX }}, {{ targetY }})
+              <div class="coordinate-info" >
+                 {{ targetX }}, {{ targetY }}
               </div>
             </div>
             <div class="actual-input-section">
@@ -63,18 +63,23 @@
                 id="actual-input"
                 v-model="actualInputText"
                 type="text"
-                placeholder="这是真正的输入框"
+                placeholder="目标输入框"
                 class="actual-input"
               />
-              <div class="offset-info" v-if="hasTargetPosition">
+              <div class="offset-info" >
                 实际位置: ({{ actualX }}, {{ actualY }})
               </div>
             </div>
           </div>
 
-          <button class="apple-btn custom-text-btn" @click="moveClickAndType" :disabled="!hasTargetPosition">
-            🎯 移动到目标位置并输入
-          </button>
+          <div class="custom-btn-row">
+            <button class="apple-btn custom-text-btn" @click="moveClickAndType" :disabled="!hasTargetPosition">
+              模拟键盘输入
+            </button>
+            <button class="apple-btn custom-text-btn custom-text-btn2" @click="moveClickAndTypeByCopy" :disabled="!hasTargetPosition">
+              模拟鼠标粘贴
+            </button>
+          </div>
         </div>
 
         <!-- 结果展示 -->
@@ -231,8 +236,29 @@ export default {
         logResult('操作失败：' + e.message)
       }
     }
-
     const moveClickAndType = async () => {
+      if (!hasTargetPosition.value) {
+        logResult('请先点击左边圆形区域标记参考坐标')
+        return
+      }
+      try {
+        // 1. 移动到实际输入位置
+        await window.electronAPI.moveMouse(actualX.value, actualY.value)
+        logResult(`已移动到 (${actualX.value}, ${actualY.value})`)
+        await new Promise(resolve => setTimeout(resolve, 1000))
+        // 2. 点击激活输入框
+        await window.electronAPI.clickMouse('left')
+        logResult('已点击输入框')
+        await new Promise(resolve => setTimeout(resolve, 1000))
+        // 3. 输入
+        await window.electronAPI.typeText(customText.value)
+        logResult('已输入内容：' + customText.value)
+      } catch (e) {
+        logResult('操作失败：' + e.message)
+      }
+    }
+
+    const moveClickAndTypeByCopy = async () => {
       if (!hasTargetPosition.value) {
         logResult('请先点击左边圆形区域标记参考坐标')
         return
@@ -244,11 +270,11 @@ export default {
         // 2. 移动到实际输入位置
         await window.electronAPI.moveMouse(actualX.value, actualY.value)
         logResult(`已移动到 (${actualX.value}, ${actualY.value})`)
-        await new Promise(resolve => setTimeout(resolve, 2000))
+        await new Promise(resolve => setTimeout(resolve, 1000))
         // 3. 点击激活输入框
         await window.electronAPI.clickMouse('left')
         logResult('已点击输入框')
-        await new Promise(resolve => setTimeout(resolve, 2000))
+        await new Promise(resolve => setTimeout(resolve, 1000))
         // 4. 系统级粘贴
         await window.electronAPI.systemPaste()
         logResult('已系统级粘贴内容到输入框')
@@ -283,6 +309,7 @@ export default {
       actualInputText,
       markTargetPosition,
       moveClickAndType,
+      moveClickAndTypeByCopy,
       hasTargetPosition,
       resultList,
       clearResults
@@ -302,7 +329,7 @@ export default {
 }
 
 .robotjs-header {
-  margin-top: 60px;
+  margin-top: 30px;
   text-align: left;
   width: 100%;
   max-width: 1200px;
@@ -334,8 +361,7 @@ export default {
   background: rgba(255,255,255,0.7);
   border-radius: 32px;
   box-shadow: 0 8px 32px 0 rgba(31,38,135,0.12);
-  padding: 40px 60px 30px 60px;
-  margin-top: 30px;
+  padding: 40px 30px 30px 60px;
 }
 
 .robotjs-actions {
@@ -528,22 +554,43 @@ export default {
 }
 
 .custom-text-btn {
-  background: linear-gradient(135deg, #007AFF 0%, #0056b3 100%);
-  color: white;
+  min-width: 180px;
+  font-size: 1.08rem;
   font-weight: 600;
-  padding: 14px 24px;
+  border-radius: 20px;
+  box-shadow: 0 2px 8px rgba(0,122,255,0.10), 0 1.5px 0 #fff inset;
+  padding: 16px 32px;
+  transition: box-shadow 0.2s, transform 0.2s, background 0.2s;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
   border: none;
-  border-radius: 16px;
-  box-shadow: 0 2px 8px rgba(0, 122, 255, 0.2), 0 1.5px 0 #fff inset;
-  cursor: pointer;
-  transition: box-shadow 0.2s, transform 0.2s;
   outline: none;
-  min-width: 120px;
+  cursor: pointer;
+}
+.custom-text-btn2 {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
 }
 
-.custom-text-btn:hover {
-  box-shadow: 0 6px 24px rgba(0, 122, 255, 0.3), 0 1.5px 0 #fff inset;
-  transform: translateY(-2px) scale(1.03);
+
+.custom-text-btn:disabled {
+  background: #ccc;
+  color: #fff;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.custom-text-btn:hover:not(:disabled) {
+  box-shadow: 0 6px 24px rgba(0,122,255,0.18), 0 1.5px 0 #fff inset;
+  transform: translateY(-2px) scale(1.04);
+  background: linear-gradient(135deg, #0056b3 0%, #388e3c 100%);
+}
+
+.custom-btn-row {
+  display: flex;
+  flex-direction: row;
+  gap: 32px;
+  margin: 18px 0 10px 0;
+  align-items: center;
 }
 
 .result-group {
@@ -628,6 +675,20 @@ export default {
   }
   .actual-input-section {
     order: 2;
+  }
+}
+
+@media (max-width: 700px) {
+  .custom-btn-row {
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+  }
+  .custom-text-btn {
+    min-width: 120px;
+    width: 100%;
+    padding: 14px 0;
+    font-size: 1rem;
   }
 }
 </style>

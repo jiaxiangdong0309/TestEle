@@ -2,7 +2,7 @@
   <div class="home-page">
     <header class="header">
       <h1>🚀 Test Electron App</h1>
-      <p>欢迎使用这个测试用的Electron应用！</p>
+      <p>欢迎来到我的应用</p>
     </header>
 
     <main class="main-content">
@@ -10,15 +10,16 @@
         <h2>功能选择</h2>
         <div class="feature-buttons">
           <button @click="$emit('navigate', 'rag')" class="btn btn-primary">
-            🧠 测试RAG
+            大石头
           </button>
           <button @click="$emit('navigate', 'control')" class="btn btn-secondary">
-            🖱️ 测试电脑鼠标
+            PyAutoGUI
           </button>
+
         </div>
       </section>
 
-      <section class="info-section">
+      <!-- <section class="info-section">
         <h2>应用信息</h2>
         <div class="info-grid">
           <div class="info-item">
@@ -38,14 +39,14 @@
             <span>{{ electronVersion }}</span>
           </div>
         </div>
-      </section>
+      </section> -->
 
-      <section class="theme-section">
+      <!-- <section class="theme-section">
         <h2>主题设置</h2>
         <button @click="$emit('toggle-theme')" class="btn btn-warning">
           🌙 切换主题
         </button>
-      </section>
+      </section> -->
     </main>
 
     <footer class="footer">
