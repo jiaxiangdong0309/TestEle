@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, ipcMain, Tray, nativeImage, screen } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, Tray, nativeImage, screen, clipboard } = require('electron');
 const path = require('path');
 const robotController = require('../../automation/robotController');
 
@@ -396,4 +396,25 @@ ipcMain.handle('robot-get-mouse-position', () => {
 });
 ipcMain.handle('robot-get-pixel-color', (event, x, y) => {
   return robotController.getPixelColor(x, y);
+});
+ipcMain.handle('robot-get-screen-size', () => {
+  return robotController.getScreenSize();
+});
+ipcMain.handle('robot-take-screenshot', (event, region) => {
+  return robotController.takeScreenshot(region);
+});
+ipcMain.handle('robot-press-key', (event, key) => {
+  return robotController.pressKey(key);
+});
+ipcMain.handle('robot-hotkey', (event, keys) => {
+  return robotController.hotkey(...keys);
+});
+
+ipcMain.handle('copy-text', (event, text) => {
+  clipboard.writeText(text)
+  return 'ok'
+})
+
+ipcMain.handle('system-paste', () => {
+  return robotController.systemPaste();
 });

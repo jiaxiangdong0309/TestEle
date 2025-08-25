@@ -1,30 +1,102 @@
-// const robot = require('robotjs');
+const { exec } = require('child_process');
+const path = require('path');
+
+// Python 脚本路径
+const PYTHON_SCRIPTS = {
+  mouse: path.join(__dirname, 'mouse_control.py'),
+  keyboard: path.join(__dirname, 'keyboard_control.py'),
+  screen: path.join(__dirname, 'screen_control.py')
+};
+
+// 通用执行 Python 脚本的函数
+function executePythonScript(scriptPath, args = []) {
+  return new Promise((resolve, reject) => {
+    const command = `python3 "${scriptPath}" ${args.join(' ')}`;
+
+    exec(command, { cwd: __dirname }, (error, stdout, stderr) => {
+      if (error) {
+        reject(new Error(`执行失败: ${error.message}`));
+        return;
+      }
+
+      if (stderr) {
+        console.warn('Python 脚本警告:', stderr);
+      }
+
+      try {
+        const result = JSON.parse(stdout.trim());
+        if (result.success) {
+          resolve(result);
+        } else {
+          reject(new Error(result.message));
+        }
+      } catch (parseError) {
+        reject(new Error(`解析结果失败: ${parseError.message}`));
+      }
+    });
+  });
+}
 
 // 移动鼠标到指定坐标
 function moveMouseTo(x, y) {
-  // robot.moveMouse(x, y);
+  return executePythonScript(PYTHON_SCRIPTS.mouse, ['move', x, y]);
 }
 
 // 鼠标点击
 function clickMouse(button = 'left') {
-  // robot.mouseClick(button);
+  return executePythonScript(PYTHON_SCRIPTS.mouse, ['click', button]);
 }
 
 // 键盘输入
 function typeText(text) {
-  // robot.typeString(text);
+  return executePythonScript(PYTHON_SCRIPTS.keyboard, ['type', text]);
 }
 
 // 获取鼠标位置
 function getMousePosition() {
-  // return robot.getMousePos();
-  return { x: 0, y: 0 };
+  return executePythonScript(PYTHON_SCRIPTS.mouse, ['position']);
 }
 
 // 获取屏幕像素颜色
 function getPixelColor(x, y) {
-  // return robot.getPixelColor(x, y);
-  return '000000';
+  return executePythonScript(PYTHON_SCRIPTS.screen, ['pixel', x, y]);
+}
+
+// 获取屏幕尺寸
+function getScreenSize() {
+  return executePythonScript(PYTHON_SCRIPTS.screen, ['size']);
+}
+
+// 截图
+function takeScreenshot(region = null) {
+  if (region) {
+    const [x, y, width, height] = region;
+    return executePythonScript(PYTHON_SCRIPTS.screen, ['screenshot', x, y, width, height]);
+  } else {
+    return executePythonScript(PYTHON_SCRIPTS.screen, ['screenshot']);
+  }
+}
+
+// 按键
+function pressKey(key) {
+  return executePythonScript(PYTHON_SCRIPTS.keyboard, ['press', key]);
+}
+
+// 组合键
+function hotkey(...keys) {
+  return executePythonScript(PYTHON_SCRIPTS.keyboard, ['hotkey', ...keys]);
+}
+
+function systemPaste() {
+  return new Promise((resolve, reject) => {
+    exec(`osascript -e 'tell application "System Events" to keystroke "v" using command down'`, (error, stdout, stderr) => {
+      if (error) {
+        reject(new Error('AppleScript 粘贴失败: ' + error.message));
+      } else {
+        resolve('ok');
+      }
+    });
+  });
 }
 
 module.exports = {
@@ -33,4 +105,9 @@ module.exports = {
   typeText,
   getMousePosition,
   getPixelColor,
+  getScreenSize,
+  takeScreenshot,
+  pressKey,
+  hotkey,
+  systemPaste,
 };
