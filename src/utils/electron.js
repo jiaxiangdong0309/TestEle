@@ -79,3 +79,14 @@ export const safeElectronCall = async (apiName, ...args) => {
     throw error
   }
 }
+
+// 防抖工具函数
+export function debounce(fn, delay = 500) {
+  let timer = null
+  return function (...args) {
+    if (timer) clearTimeout(timer)
+    timer = setTimeout(() => {
+      fn.apply(this, args)
+    }, delay)
+  }
+}

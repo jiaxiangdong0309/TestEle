@@ -125,6 +125,10 @@ ipcMain.handle('get-platform', () => {
   return process.platform;
 });
 
+ipcMain.handle('get-app-path', () => {
+  return app.getAppPath();
+});
+
 // 创建应用菜单
 function createMenu() {
   const template = [
@@ -387,6 +391,9 @@ ipcMain.handle('robot-click-mouse', (event, button) => {
   robotController.clickMouse(button || 'left');
   return 'ok';
 });
+ipcMain.handle('robot-scroll-mouse', (event, clicks, x, y) => {
+  return robotController.scrollMouse(clicks, x, y);
+});
 ipcMain.handle('robot-type-text', (event, text) => {
   robotController.typeText(text);
   return 'ok';
@@ -417,4 +424,29 @@ ipcMain.handle('copy-text', (event, text) => {
 
 ipcMain.handle('system-paste', () => {
   return robotController.systemPaste();
+});
+
+ipcMain.handle('find-template-in-screenshot', (event, screenshotPath, templatePath, threshold) => {
+  return robotController.findTemplateInScreenshot(screenshotPath, templatePath, threshold);
+});
+
+ipcMain.handle('print-resolution', () => {
+  return robotController.printResolution();
+});
+
+ipcMain.handle('get-scale-factor', () => {
+  return robotController.getScaleFactor();
+});
+
+// 文字识别相关IPC处理器
+ipcMain.handle('find-text-in-screenshot', (event, screenshotPath, targetText, confidence) => {
+  return robotController.findTextInScreenshot(screenshotPath, targetText, confidence);
+});
+
+ipcMain.handle('find-all-text-in-screenshot', (event, screenshotPath, confidence) => {
+  return robotController.findAllTextInScreenshot(screenshotPath, confidence);
+});
+
+ipcMain.handle('find-text-by-regex', (event, screenshotPath, pattern, confidence) => {
+  return robotController.findTextByRegex(screenshotPath, pattern, confidence);
 });

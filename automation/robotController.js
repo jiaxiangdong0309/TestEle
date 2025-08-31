@@ -47,6 +47,14 @@ function clickMouse(button = 'left') {
   return executePythonScript(PYTHON_SCRIPTS.mouse, ['click', button]);
 }
 
+// 鼠标滚动
+function scrollMouse(clicks = 3, x = null, y = null) {
+  const args = ['scroll', clicks];
+  if (x !== null) args.push(x);
+  if (y !== null) args.push(y);
+  return executePythonScript(PYTHON_SCRIPTS.mouse, args);
+}
+
 // 键盘输入
 function typeText(text) {
   return executePythonScript(PYTHON_SCRIPTS.keyboard, ['type', text]);
@@ -99,9 +107,38 @@ function systemPaste() {
   });
 }
 
+// 模板匹配：在截图中查找按钮
+function findTemplateInScreenshot(screenshotPath, templatePath, threshold = 0.8) {
+  return executePythonScript(PYTHON_SCRIPTS.screen, ['find_template', screenshotPath, templatePath, threshold]);
+}
+
+function printResolution() {
+  return executePythonScript(PYTHON_SCRIPTS.screen, ['print_resolution']);
+}
+
+function getScaleFactor() {
+  return executePythonScript(PYTHON_SCRIPTS.screen, ['get_scale_factor']);
+}
+
+// 文字识别：在截图中查找指定文字
+function findTextInScreenshot(screenshotPath, targetText, confidence = 60) {
+  return executePythonScript(PYTHON_SCRIPTS.screen, ['find_text', screenshotPath, targetText, confidence]);
+}
+
+// 文字识别：获取截图中所有文字
+function findAllTextInScreenshot(screenshotPath, confidence = 60) {
+  return executePythonScript(PYTHON_SCRIPTS.screen, ['find_all_text', screenshotPath, confidence]);
+}
+
+// 文字识别：使用正则表达式查找文字
+function findTextByRegex(screenshotPath, pattern, confidence = 60) {
+  return executePythonScript(PYTHON_SCRIPTS.screen, ['find_text_by_regex', screenshotPath, pattern, confidence]);
+}
+
 module.exports = {
   moveMouseTo,
   clickMouse,
+  scrollMouse,
   typeText,
   getMousePosition,
   getPixelColor,
@@ -110,4 +147,10 @@ module.exports = {
   pressKey,
   hotkey,
   systemPaste,
+  findTemplateInScreenshot,
+  printResolution,
+  getScaleFactor,
+  findTextInScreenshot,
+  findAllTextInScreenshot,
+  findTextByRegex,
 };

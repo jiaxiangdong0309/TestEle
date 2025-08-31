@@ -50,6 +50,36 @@ def click_mouse(button="left"):
     except Exception as e:
         return {"success": False, "message": f"点击鼠标失败: {str(e)}"}
 
+def scroll_mouse(clicks=3, x=None, y=None):
+    """模拟鼠标滚动"""
+    try:
+        current_pos = pyautogui.position()
+        target_x = x if x is not None else current_pos.x
+        target_y = y if y is not None else current_pos.y
+
+        # 验证坐标是否在屏幕范围内
+        screen_width, screen_height = pyautogui.size()
+        if target_x < 0 or target_x >= screen_width or target_y < 0 or target_y >= screen_height:
+            return {"success": False, "message": f"坐标 ({target_x}, {target_y}) 超出屏幕范围 ({screen_width}x{screen_height})"}
+
+        # 执行滚动
+        pyautogui.scroll(clicks, x=target_x, y=target_y)
+
+        # 添加短暂延迟确保滚动完成
+        pyautogui.sleep(0.1)
+
+        result = {
+            "success": True,
+            "message": f"已在位置 ({target_x}, {target_y}) 执行鼠标滚动，滚动量: {clicks}",
+            "position": {"x": target_x, "y": target_y},
+            "clicks": clicks,
+            "direction": "向下" if clicks > 0 else "向上",
+            "screen_size": {"width": screen_width, "height": screen_height}
+        }
+        return result
+    except Exception as e:
+        return {"success": False, "message": f"鼠标滚动失败: {str(e)}"}
+
 def get_mouse_position():
     """获取当前鼠标位置"""
     try:
@@ -82,6 +112,13 @@ def main():
     elif action == "click":
         button = sys.argv[2] if len(sys.argv) > 2 else "left"
         result = click_mouse(button)
+        print(json.dumps(result))
+
+    elif action == "scroll":
+        clicks = int(sys.argv[2]) if len(sys.argv) > 2 else 3
+        x = int(sys.argv[3]) if len(sys.argv) > 3 else None
+        y = int(sys.argv[4]) if len(sys.argv) > 4 else None
+        result = scroll_mouse(clicks, x, y)
         print(json.dumps(result))
 
     elif action == "position":

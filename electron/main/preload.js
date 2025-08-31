@@ -7,6 +7,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // 应用信息
   getAppVersion: () => ipcRenderer.invoke('get-app-version'),
   getPlatform: () => ipcRenderer.invoke('get-platform'),
+  getAppPath: () => ipcRenderer.invoke('get-app-path'),
+  getScaleFactor: () => ipcRenderer.invoke('get-scale-factor'),
 
   // 悬浮球控制
   showFloatingBall: () => ipcRenderer.invoke('show-floating-ball'),
@@ -30,6 +32,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // PyAutoGUI 功能
   moveMouse: (x, y) => ipcRenderer.invoke('robot-move-mouse', x, y),
   clickMouse: (button) => ipcRenderer.invoke('robot-click-mouse', button),
+  scrollMouse: (clicks, x, y) => ipcRenderer.invoke('robot-scroll-mouse', clicks, x, y),
   typeText: (text) => ipcRenderer.invoke('robot-type-text', text),
   getMousePosition: () => ipcRenderer.invoke('robot-get-mouse-position'),
   getPixelColor: (x, y) => ipcRenderer.invoke('robot-get-pixel-color', x, y),
@@ -39,4 +42,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
   hotkey: (...keys) => ipcRenderer.invoke('robot-hotkey', keys),
   copyText: (text) => ipcRenderer.invoke('copy-text', text),
   systemPaste: () => ipcRenderer.invoke('system-paste'),
+  findTemplateInScreenshot: (...args) => ipcRenderer.invoke('find-template-in-screenshot', ...args),
+  printResolution: () => ipcRenderer.invoke('print-resolution'),
+
+  // 文字识别功能
+  findTextInScreenshot: (...args) => ipcRenderer.invoke('find-text-in-screenshot', ...args),
+  findAllTextInScreenshot: (...args) => ipcRenderer.invoke('find-all-text-in-screenshot', ...args),
+  findTextByRegex: (...args) => ipcRenderer.invoke('find-text-by-regex', ...args),
 })
